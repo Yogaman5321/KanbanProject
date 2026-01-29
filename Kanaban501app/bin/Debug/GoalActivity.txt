@@ -1,6 +1,0 @@
-Task 1|something|01-21-2026|To Do
-Task 2|heyo|1/30/2026 3:42:07 PM|Done
-Task 3|geeee|1/28/2026 3:42:40 PM|Working On
-Task 4|geeeeeee|1/29/2026 3:42:52 PM|Working On
-Task 6|sdgvv|1/28/2026 3:43:20 PM|Working On
-Task 5|www|1/28/2026 4:54:44 PM|To Do
