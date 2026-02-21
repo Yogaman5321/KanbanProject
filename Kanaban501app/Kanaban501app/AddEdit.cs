@@ -8,42 +8,62 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Windows.Forms.LinkLabel;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Kanaban501app
 {
     public partial class AddEdit : Form
     {
-        public bool IsEdit { get; set; }
+        private KanbanController controller;
+        private bool isEdit;
+        private KanbanTask originalTask;
 
 
-        public AddEdit()
+        public AddEdit(KanbanController control)
         {
             InitializeComponent();
 
-            IsEdit = false;
-            dropDown.Items.Add("To Do");
-            dropDown.Items.Add("Working On");
-            dropDown.Items.Add("Done");
+            this.controller = control;
+            this.isEdit = false;
+            this.originalTask = null;
+            InitDropdown();
             dropDown.SelectedItem = "To Do";
         }
 
-        public AddEdit(string selectedString)
+        public AddEdit(KanbanController control, KanbanTask task)
         {
             InitializeComponent();
 
-            IsEdit = true;
+            this.controller = control;
+            isEdit = true;
+            this.originalTask = task;
+            InitDropdown();
+
+
+            activityBox.Text = task.Activity;
+            resourceBox.Text = task.Resource;
+            datePicker.Value = task.DueDate;
+            switch (task.Status)
+            {
+                case KanbanStatus.ToDo:
+                    dropDown.SelectedItem = "To Do";
+                    break;
+                case KanbanStatus.WorkingOn:
+                    dropDown.SelectedItem = "Working On";
+                    break;
+                case KanbanStatus.Done:
+                    dropDown.SelectedItem = "Done";
+                    break;
+            }
+
+            activityBox.Enabled = false;
+        }
+
+        private void InitDropdown()
+        {
             dropDown.Items.Add("To Do");
             dropDown.Items.Add("Working On");
             dropDown.Items.Add("Done");
-
-            string[] stringPieces = selectedString.Split(new string[] { "|" }, StringSplitOptions.None);
-
-            activityBox.Text = stringPieces[0];
-            resourceBox.Text = stringPieces[1];
-            datePicker.Value = DateTime.Parse(stringPieces[2]);
-            dropDown.SelectedItem = stringPieces[3];
-
-            activityBox.Enabled = false;
         }
 
         private void cancelButton_Click(object sender, EventArgs e)
@@ -54,93 +74,40 @@ namespace Kanaban501app
         private void okButton_Click(object sender, EventArgs e)
         {
             string activityName = activityBox.Text;
-            string outputString = activityBox.Text + "|" + resourceBox.Text + "|" + datePicker.Value.ToString()
-                                  + "|" + dropDown.SelectedItem.ToString();
-            string file = "GoalActivity.txt";
+            string resource = resourceBox.Text;
+            DateTime dateTime = datePicker.Value;
+            KanbanStatus status;
 
-            string status = dropDown.SelectedItem.ToString();
-
-
-            if (IsEdit)
+            if(dropDown.SelectedItem.ToString().Equals("To Do"))
             {
-                Edit(activityName, outputString, file, status);
+                status = KanbanStatus.ToDo;
+            }
+            else if(dropDown.SelectedItem.ToString().Equals("Working On"))
+            {
+                status = KanbanStatus.WorkingOn;
+            }
+            else
+            {
+                status = KanbanStatus.Done;
+            }
+
+            KanbanTask newTask = new KanbanTask(activityName, resource, dateTime, status);
+            bool isSuccess;
+            if (isEdit)
+            {
+                isSuccess = controller.EditTask(originalTask, newTask);
             }
             else
             {
 
-                New(outputString, file, status);
+                isSuccess = controller.CreateTask(newTask);
             }
-        }
 
-        private void Edit(string activityName, string outputString, string file, string status)
-        {
-            if (System.IO.File.Exists(file))
+            if (isSuccess)
             {
-                int count = 0;
-                var lines = System.IO.File.ReadAllLines(file).ToList();
-                string fullLine = lines.FirstOrDefault(line => line.Contains(activityName));
-                foreach (var line in lines)
-                {
-                    if (line.Contains(status)) count++;
-                }
-                if(status.Equals("To Do") && count >= 15)
-                {
-                    MessageBox.Show("Too many tasks in the To Do section.");
-                    return;
-                }
-                if(status.Equals("Working On") && count >= 3)
-                {
-                    MessageBox.Show("Too many tasks in the Working On section.");
-                    return;
-                }
-
-                if (fullLine != null)
-                {
-                    int lineIndex = lines.IndexOf(fullLine);
-                    lines[lineIndex] = outputString;
-                    System.IO.File.WriteAllLines(file, lines);
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                }
-                else
-                {
-                    MessageBox.Show("This error should not have been reached.");
-                }
-            }
-            else
-            {
-                MessageBox.Show("Could not find the file.");
-            }
-        }
-
-        private void New(string outputString, string file, string status)
-        {
-            if (System.IO.File.Exists(file))
-            {
-                int count = 0;
-                var lines = System.IO.File.ReadAllLines(file).ToList();
-                foreach (var line in lines)
-                {
-                    if (line.Contains(status)) count++;
-                }
-                if (status.Equals("To Do") && count >= 15)
-                {
-                    MessageBox.Show("Too many tasks in the To Do section.");
-                    return;
-                }
-                if (status.Equals("Working On") && count >= 3)
-                {
-                    MessageBox.Show("Too many tasks in the Working On section.");
-                    return;
-                }
-                lines.Add(outputString);
-                System.IO.File.WriteAllLines(file, lines);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
-
-
             }
-            else MessageBox.Show("Could not find the file.");
         }
     }
 }

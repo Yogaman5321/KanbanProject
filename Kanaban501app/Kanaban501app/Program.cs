@@ -16,7 +16,7 @@ namespace Kanaban501app
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Kanaban501());
+            Application.Run(new Kanban501());
         }
     }
 }
