@@ -14,12 +14,16 @@ namespace Kanaban501app
         public DateTime DueDate { get; set; }
         public KanbanStatus Status { get; set; }
 
-        public KanbanTask(string activity, string resource, DateTime dueDate, KanbanStatus status)
+        public string priority { get; set; }
+
+        public KanbanTask(string activity, string resource, DateTime dueDate, KanbanStatus status, string priority)
         {
-            Activity = activity;
-            Resource = resource;
-            DueDate = dueDate;
-            Status = status;
+            this.Activity = activity;
+            this.Resource = resource;
+            this.DueDate = dueDate;
+            this.Status = status;
+            this.priority = priority;
+
         }
 
         public static KanbanTask Parse(string line)
@@ -44,8 +48,9 @@ namespace Kanaban501app
                 default:
                     throw new ArgumentException($"Invalid status: {taskArgs[3]}");
             }
+            string priority = taskArgs[4];
 
-            KanbanTask task = new KanbanTask(activity, resource, dueDate, status);
+            KanbanTask task = new KanbanTask(activity, resource, dueDate, status, priority);
             return task;
         }
 

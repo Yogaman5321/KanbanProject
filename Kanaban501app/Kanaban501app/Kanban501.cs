@@ -12,14 +12,25 @@ namespace Kanaban501app
 {
     public partial class Kanban501 : Form
     {
-        private KanbanController controller;
+        private CreateTaskDel createTask;
+        private EditTaskDel editTask;
+        private DeleteTaskDel deleteTask;
+        private GetTaskDel getTask;
+        private GetAllTasksDel getAllTasks;
+
         public Kanban501()
         {
             InitializeComponent();
-            controller = new KanbanController();
+            KanbanController controller = new KanbanController();
+            createTask = controller.CreateTask;
+            editTask = controller.EditTask;
+            deleteTask = controller.DeleteTask;
+            getTask = controller.GetTask;
+            getAllTasks = controller.GetAllTasks;
+
+
 
             RefreshListBoxes();
-
 
             toDoBox.SelectedIndexChanged += ToDoBox_SelectedIndexChanged;
             workingOnBox.SelectedIndexChanged += WorkingOnBox_SelectedIndexChanged;
@@ -38,9 +49,10 @@ namespace Kanaban501app
 
         private void LoadTasks()
         {
-            var tasks = controller.GetAllTasks();
+            var tasks = getAllTasks();
+            var sortedTasks = SortByPriority(tasks);
 
-            foreach (var task in tasks)
+            foreach (var task in sortedTasks)
             {
                 switch (task.Status)
                 {
@@ -55,6 +67,11 @@ namespace Kanaban501app
                         break;
                 }
             }
+        }
+
+        private List<KanbanTask> SortByPriority(List<KanbanTask> tasks)
+        {
+            return tasks.OrderBy(task => task.priority).ToList();
         }
 
         private void ToDoBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -86,7 +103,7 @@ namespace Kanaban501app
 
         private void newButton_Click(object sender, EventArgs e)
         {
-            using (var addEdit = new AddEdit(controller))
+            using (var addEdit = new AddEdit(createTask))
             {
                 if (addEdit.ShowDialog(this) == DialogResult.OK)
                 {
@@ -101,11 +118,11 @@ namespace Kanaban501app
 
             if (selectedActivity == null) return;
 
-            KanbanTask task = controller.GetTask(selectedActivity);
+            KanbanTask task = getTask(selectedActivity);
 
             if (task != null)
             {
-                using (var addEdit = new AddEdit(controller, task)) //Possibly replace controller with a delegate later.
+                using (var addEdit = new AddEdit(editTask, task)) //Possibly replace controller with a delegate later.
                 {
                     if (addEdit.ShowDialog(this) == DialogResult.OK)
                     {
@@ -127,7 +144,7 @@ namespace Kanaban501app
 
             if (selectedActivity == null) return;
 
-            if (controller.DeleteTask(controller.GetTask(selectedActivity)))
+            if (deleteTask(getTask(selectedActivity)))
             {
                 RefreshListBoxes();
                 return;

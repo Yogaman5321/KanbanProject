@@ -11,7 +11,6 @@ namespace Kanaban501app
 
         public KanbanController()
         {
-            // Nothing to initialize, might use delegates here later if I want to make the code more modular.
         }
 
 

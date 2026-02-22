@@ -14,30 +14,34 @@ namespace Kanaban501app
 {
     public partial class AddEdit : Form
     {
-        private KanbanController controller;
+        private CreateTaskDel createTask;
+        private EditTaskDel editTask;
         private bool isEdit;
         private KanbanTask originalTask;
 
 
-        public AddEdit(KanbanController control)
+        public AddEdit(CreateTaskDel create)
         {
             InitializeComponent();
 
-            this.controller = control;
+            this.createTask = create;
+            this.editTask = null;
             this.isEdit = false;
             this.originalTask = null;
-            InitDropdown();
+            InitDropdowns();
             dropDown.SelectedItem = "To Do";
+            priorityBox.SelectedItem = "0";
         }
 
-        public AddEdit(KanbanController control, KanbanTask task)
+        public AddEdit(EditTaskDel edit, KanbanTask task)
         {
             InitializeComponent();
 
-            this.controller = control;
-            isEdit = true;
+            this.createTask = null;
+            this.editTask = edit;
+            this.isEdit = true;
             this.originalTask = task;
-            InitDropdown();
+            InitDropdowns();
 
 
             activityBox.Text = task.Activity;
@@ -55,15 +59,31 @@ namespace Kanaban501app
                     dropDown.SelectedItem = "Done";
                     break;
             }
+            switch (task.priority)
+            {
+                case "0":
+                    priorityBox.SelectedItem = "0";
+                    break;
+                case "1":
+                    priorityBox.SelectedItem = "1";
+                    break;
+                case "2":
+                    priorityBox.SelectedItem = "2";
+                    break;
+            }
 
             activityBox.Enabled = false;
         }
 
-        private void InitDropdown()
+        private void InitDropdowns()
         {
             dropDown.Items.Add("To Do");
             dropDown.Items.Add("Working On");
             dropDown.Items.Add("Done");
+
+            priorityBox.Items.Add("0");
+            priorityBox.Items.Add("1");
+            priorityBox.Items.Add("2");
         }
 
         private void cancelButton_Click(object sender, EventArgs e)
@@ -73,12 +93,18 @@ namespace Kanaban501app
 
         private void okButton_Click(object sender, EventArgs e)
         {
+            if(activityBox.Text == "")
+            {
+                MessageBox.Show("Activity name cannot be empty.");
+                return;
+            }
             string activityName = activityBox.Text;
             string resource = resourceBox.Text;
             DateTime dateTime = datePicker.Value;
             KanbanStatus status;
+            string priority = priorityBox.SelectedItem.ToString();
 
-            if(dropDown.SelectedItem.ToString().Equals("To Do"))
+            if (dropDown.SelectedItem.ToString().Equals("To Do"))
             {
                 status = KanbanStatus.ToDo;
             }
@@ -91,16 +117,16 @@ namespace Kanaban501app
                 status = KanbanStatus.Done;
             }
 
-            KanbanTask newTask = new KanbanTask(activityName, resource, dateTime, status);
+            KanbanTask newTask = new KanbanTask(activityName, resource, dateTime, status, priority);
             bool isSuccess;
             if (isEdit)
             {
-                isSuccess = controller.EditTask(originalTask, newTask);
+                isSuccess = editTask(originalTask, newTask);
             }
             else
             {
 
-                isSuccess = controller.CreateTask(newTask);
+                isSuccess = createTask(newTask);
             }
 
             if (isSuccess)

@@ -50,7 +50,7 @@ namespace Kanaban501app
                 var tasks = GetAllTasks();
                 tasks.Add(task);
                 SaveTasks(tasks);
-                return true; //Look at this later to see where it is used.
+                return true; 
             }
             return false;
         }
@@ -70,7 +70,7 @@ namespace Kanaban501app
         public static bool DeleteTask(KanbanTask task)
         {
             var tasks = GetAllTasks();
-            var taskToRemove = tasks.FirstOrDefault(t => t.Activity == task.Activity && t.Resource == task.Resource && t.DueDate == task.DueDate && t.Status == task.Status);
+            var taskToRemove = tasks.FirstOrDefault(t => t.Activity == task.Activity && t.Resource == task.Resource && t.DueDate == task.DueDate && t.Status == task.Status && t.priority == task.priority);
             if(taskToRemove != null)
             {
                 tasks.Remove(taskToRemove);
@@ -101,7 +101,7 @@ namespace Kanaban501app
 
         public static void SaveTasks(List<KanbanTask> tasks)
         {
-            var lines = tasks.Select(t => $"{t.Activity}|{t.Resource}|{t.DueDate:yyyy-MM-dd}|{t.Status}");
+            var lines = tasks.Select(t => $"{t.Activity}|{t.Resource}|{t.DueDate:yyyy-MM-dd}|{t.Status}|{t.priority}");
             File.WriteAllLines(FilePath, lines);
         }
 
