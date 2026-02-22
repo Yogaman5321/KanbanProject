@@ -9,19 +9,9 @@ namespace Kanaban501app
     public class KanbanController
     {
 
-        public KanbanController()
-        {
-        }
-
-
         public List<KanbanTask> GetAllTasks()
         {
             return KanbanData.GetAllTasks();
-        }
-
-        public List<KanbanTask> GetTasksByStatus(KanbanStatus status)
-        {
-            return KanbanData.GetTasksByStatus(status);
         }
 
         public KanbanTask GetTask(string activity)

@@ -33,11 +33,6 @@ namespace Kanaban501app
             return tasks;
         }
 
-        public static List<KanbanTask> GetTasksByStatus(KanbanStatus status)
-        {
-            return GetAllTasks().Where(task => task.Status == status).ToList();
-        }
-
         public static KanbanTask GetTaskByActivity(string activity)
         {
             return GetAllTasks().FirstOrDefault(task => task.Activity.Equals(activity, StringComparison.OrdinalIgnoreCase));
