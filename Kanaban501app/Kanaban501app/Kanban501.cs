@@ -39,7 +39,7 @@ namespace Kanaban501app
 
         }
 
-        public void RefreshListBoxes()
+        private void RefreshListBoxes()
         {
             toDoBox.Items.Clear();
             workingOnBox.Items.Clear();
