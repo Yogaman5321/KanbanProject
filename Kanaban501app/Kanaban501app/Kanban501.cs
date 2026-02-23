@@ -134,7 +134,6 @@ namespace Kanaban501app
 
             if (selectedActivity == null)
             {
-                MessageBox.Show("Please select a task to delete.");
                 return;
             }
 
