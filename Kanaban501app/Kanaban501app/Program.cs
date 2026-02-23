@@ -10,7 +10,7 @@ namespace Kanaban501app
     public delegate bool EditTaskDel(KanbanTask original, KanbanTask updated);
     public delegate bool DeleteTaskDel(KanbanTask task);
     public delegate KanbanTask GetTaskDel(string activity);
-    public delegate List<KanbanTask> GetAllTasksDel();
+    public delegate List<KanbanTask> GetTasksDel();
 
     internal static class Program
     {

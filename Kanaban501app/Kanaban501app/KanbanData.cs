@@ -9,13 +9,11 @@ using System.Windows.Forms;
 
 namespace Kanaban501app
 {
-    public static class KanbanData
+    public class KanbanData
     {
-        private const string FilePath = "GoalActivity.txt";
-        private const int MaxToDo = 15;
-        private const int MaxWorkingOn = 3;
+        private string FilePath = "GoalActivity.txt";
 
-        public static List<KanbanTask> GetAllTasks()
+        public List<KanbanTask> GetAllTasks()
         {
             List<KanbanTask> tasks = new List<KanbanTask>();
 
@@ -33,36 +31,25 @@ namespace Kanaban501app
             return tasks;
         }
 
-        public static KanbanTask GetTaskByActivity(string activity)
+        public KanbanTask GetTaskByActivity(string activity)
         {
             return GetAllTasks().FirstOrDefault(task => task.Activity.Equals(activity, StringComparison.OrdinalIgnoreCase));
         }
 
-        public static bool AddTask(KanbanTask task)
+        public void AddTask(KanbanTask task)
         {
-            if (ValidateLimits(task.Status))
-            {
-                var tasks = GetAllTasks();
-                tasks.Add(task);
-                SaveTasks(tasks);
-                return true; 
-            }
-            return false;
+            var tasks = GetAllTasks();
+            tasks.Add(task);
+            SaveTasks(tasks);
         }
 
-        public static bool EditTask(KanbanTask original, KanbanTask updated)
+        public void EditTask(KanbanTask original, KanbanTask updated)
         {
-            if (ValidateLimits(updated.Status))
-            {
-                DeleteTask(original);
-                AddTask(updated);
-                return true;
-            }
-            return false;
-
+            DeleteTask(original);
+            AddTask(updated);
         }
 
-        public static bool DeleteTask(KanbanTask task)
+        public bool DeleteTask(KanbanTask task)
         {
             var tasks = GetAllTasks();
             var taskToRemove = tasks.FirstOrDefault(t => t.Activity == task.Activity && t.Resource == task.Resource && t.DueDate == task.DueDate && t.Status == task.Status && t.priority == task.priority);
@@ -76,25 +63,12 @@ namespace Kanaban501app
             return false;
         }
 
-        public static bool ValidateLimits(KanbanStatus status)
+        public int CountTasks(KanbanStatus status)
         {
-            var tasks = GetAllTasks();
-            int count = tasks.Count(t => t.Status == status);
-
-            if (status == KanbanStatus.ToDo && count >= MaxToDo)
-            {
-                MessageBox.Show($"Cannot add more than {MaxToDo} tasks.");
-                return false;
-            }
-            if (status == KanbanStatus.WorkingOn && count >= MaxWorkingOn)
-            {
-                MessageBox.Show($"Cannot add more than {MaxWorkingOn} tasks.");
-                return false;
-            }
-            return true;
+            return GetAllTasks().Count(t => t.Status == status);    
         }
 
-        public static void SaveTasks(List<KanbanTask> tasks)
+        public void SaveTasks(List<KanbanTask> tasks)
         {
             var lines = tasks.Select(t => $"{t.Activity}|{t.Resource}|{t.DueDate:yyyy-MM-dd}|{t.Status}|{t.priority}");
             File.WriteAllLines(FilePath, lines);

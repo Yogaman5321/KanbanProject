@@ -12,23 +12,23 @@ namespace Kanaban501app
 {
     public partial class Kanban501 : Form
     {
+        
         private CreateTaskDel createTask;
         private EditTaskDel editTask;
         private DeleteTaskDel deleteTask;
         private GetTaskDel getTask;
-        private GetAllTasksDel getAllTasks;
-
+        private GetTasksDel getAllTasksSorted;
+ 
         public Kanban501()
         {
             InitializeComponent();
             KanbanController controller = new KanbanController();
+            
             createTask = controller.CreateTask;
             editTask = controller.EditTask;
             deleteTask = controller.DeleteTask;
             getTask = controller.GetTask;
-            getAllTasks = controller.GetAllTasks;
-
-
+            getAllTasksSorted = controller.GetAllTasksSorted;
 
             RefreshListBoxes();
 
@@ -49,8 +49,7 @@ namespace Kanaban501app
 
         private void LoadTasks()
         {
-            var tasks = getAllTasks();
-            var sortedTasks = SortByPriority(tasks);
+            var sortedTasks = getAllTasksSorted();
 
             foreach (var task in sortedTasks)
             {
@@ -67,11 +66,6 @@ namespace Kanaban501app
                         break;
                 }
             }
-        }
-
-        private List<KanbanTask> SortByPriority(List<KanbanTask> tasks)
-        {
-            return tasks.OrderBy(task => task.priority).ToList();
         }
 
         private void ToDoBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -114,6 +108,7 @@ namespace Kanaban501app
 
         private void editButton_Click(object sender, EventArgs e)
         {
+
             string selectedActivity = GetSelectedActivity();
 
             if (selectedActivity == null) return;
@@ -122,18 +117,13 @@ namespace Kanaban501app
 
             if (task != null)
             {
-                using (var addEdit = new AddEdit(editTask, task)) //Possibly replace controller with a delegate later.
+                using (var addEdit = new AddEdit(editTask, task)) 
                 {
                     if (addEdit.ShowDialog(this) == DialogResult.OK)
                     {
                         RefreshListBoxes();
                     }
                 }
-            }
-            else
-            {
-                MessageBox.Show("This error should not have been reached.");
-                return;
             }
 
         }
@@ -142,18 +132,15 @@ namespace Kanaban501app
         {
             string selectedActivity = GetSelectedActivity();
 
-            if (selectedActivity == null) return;
+            if (selectedActivity == null)
+            {
+                MessageBox.Show("Please select a task to delete.");
+                return;
+            }
 
-            if (deleteTask(getTask(selectedActivity)))
-            {
-                RefreshListBoxes();
-                return;
-            }
-            else
-            {
-                MessageBox.Show("Could not delete task.");
-                return;
-            }
+            deleteTask(getTask(selectedActivity));
+            RefreshListBoxes();
+            return;
         }
 
 

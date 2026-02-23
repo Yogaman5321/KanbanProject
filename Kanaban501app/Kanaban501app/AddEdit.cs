@@ -125,7 +125,6 @@ namespace Kanaban501app
             }
             else
             {
-
                 isSuccess = createTask(newTask);
             }
 
@@ -135,5 +134,7 @@ namespace Kanaban501app
                 this.Close();
             }
         }
+
+
     }
 }
