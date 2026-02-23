@@ -6,6 +6,12 @@ using System.Windows.Forms;
 
 namespace Kanaban501app
 {
+    public delegate bool CreateTaskDel(KanbanTask task);
+    public delegate bool EditTaskDel(KanbanTask original, KanbanTask updated);
+    public delegate bool DeleteTaskDel(KanbanTask task);
+    public delegate KanbanTask GetTaskDel(string activity);
+    public delegate List<KanbanTask> GetTasksDel();
+
     internal static class Program
     {
         /// <summary>
@@ -16,8 +22,7 @@ namespace Kanaban501app
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Kanaban501());
-
+            Application.Run(new Kanban501());
         }
     }
 }
