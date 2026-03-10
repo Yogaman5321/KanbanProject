@@ -84,6 +84,7 @@ namespace Kanaban501app
             priorityBox.Items.Add("0");
             priorityBox.Items.Add("1");
             priorityBox.Items.Add("2");
+
         }
 
         private void cancelButton_Click(object sender, EventArgs e)
